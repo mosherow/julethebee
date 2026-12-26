@@ -29,9 +29,9 @@ section,footer{position:relative}
 /* hero */
 .hero{height:100svh;min-height:560px;display:flex;flex-direction:column}
 /* studio: both figures always whole. Wide screens put the name above the dog's back; tall ones stack it on top */
-.hero-photo{flex:1;min-height:0;position:relative;overflow:hidden;container-type:size;z-index:1;background:radial-gradient(62% 47% at 50% 52%,#f0f0ef,#fff)}
+.hero-photo{flex:1;min-height:0;position:relative;overflow:hidden;container-type:size;z-index:1;background:#fff}
 .hero-frame{position:absolute;inset:0;display:flex;flex-direction:column-reverse;justify-content:space-evenly;align-items:center}
-.hero-frame img{flex:none;max-width:none;width:min(104cqw,104cqh);mix-blend-mode:multiply}
+.hero-frame img{flex:none;max-width:none;width:min(104cqw,104cqh)}
 .lockup{flex:none;display:flex;align-items:flex-end;white-space:nowrap;font-size:min(8cqw,7.8cqh)}
 @container (min-aspect-ratio:3/2){
   .hero-frame{--f:min(165cqh,96cqw);inset:auto;left:calc(50cqw - var(--f)/2);bottom:1cqh;width:var(--f);display:block}
