@@ -169,14 +169,39 @@ function frame(t) {
 }
 
 /* ---------- intro: the bee writes the B, then settles on the name ---------- */
-const pens = document.querySelectorAll('.pen'), PEN = pens[0].getTotalLength();
-pens.forEach(p => { p.style.strokeDasharray = PEN + ' ' + PEN * 2; });
-const draw = (p, v) => { p.style.strokeDashoffset = PEN * (1 - v); };
+// The B is revealed on a canvas: a pen stroke grows along the letter and the real ink is kept only where
+// the pen has been. (Used instead of an animated SVG mask, whose ink only showed up at the end on an iPhone.)
+const VB = { x: -4, y: 305, w: 1256, h: 1042 };
+const pen = $('#pen'), PEN = pen.getTotalLength();
+const penPath = new Path2D(pen.getAttribute('d')), inkPath = new Path2D($('#b-ink').getAttribute('d'));
+function inker(cv) {
+  const ctx = cv.getContext('2d'), art = document.createElement('canvas'), actx = art.getContext('2d');
+  const scaled = c => c.setTransform(cv.width / VB.w, 0, 0, cv.height / VB.h, -VB.x * cv.width / VB.w, -VB.y * cv.height / VB.h);
+  let last = -1;
+  return v => {
+    const r = Math.min(devicePixelRatio || 1, 2), w = Math.round(cv.offsetWidth * r), h = Math.round(cv.offsetHeight * r);
+    if (!w || !h) return;
+    if (cv.width !== w || cv.height !== h) {
+      cv.width = art.width = w; cv.height = art.height = h; last = -1;
+      scaled(actx); actx.fill(inkPath, 'evenodd');
+    }
+    if (v === last) return; last = v;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, w, h);
+    if (v <= 0) return;
+    if (v < 1) {
+      scaled(ctx); ctx.lineWidth = 50; ctx.lineCap = ctx.lineJoin = 'round';
+      ctx.setLineDash([PEN * v, PEN * 2]); ctx.stroke(penPath);
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-in';
+    }
+    ctx.drawImage(art, 0, 0);
+  };
+}
+const drawBook = inker($('.cover-b canvas'));
 
 function playIntro() {
   if (!motion || scrollY > 40 || location.hash) { intro.classList.add('done'); return; }
-  const hero = $('.hero'), b = $('.intro-b'), pen = pens[0];
-  const vb = { x: -4, y: 305, w: 1256, h: 1042 };
+  const hero = $('.hero'), b = $('.intro-b'), draw = inker(b);
+  const vb = VB;
   const w = Math.min(innerWidth * .78, innerHeight * .72 * vb.w / vb.h), k = w / vb.w, h = vb.h * k;
   const x0 = (innerWidth - w) / 2, y0 = (innerHeight - h) / 2;
   Object.assign(b.style, { width: w + 'px', height: h + 'px', left: x0 + 'px', top: y0 + 'px' });
@@ -190,18 +215,18 @@ function playIntro() {
   };
   ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(e => addEventListener(e, finish, { passive: true }));
   const pt = q => [x0 + (q.x - vb.x) * k, y0 + (q.y - vb.y) * k];
-  draw(pen, 0);
+  draw(0);
   (function step(t) {
     if (phase === 2) return;
     start ||= t; const e = t - start;
     if (e < D) {
       const v = 1 - (1 - e / D) ** 1.7, L = v * PEN;
-      draw(pen, v);
+      draw(v);
       let [x, y] = pt(pen.getPointAtLength(Math.min(PEN, L + 50 / k)));
       if (L + 50 / k > PEN) { const over = L + 50 / k - PEN; x += over * k * .7; y -= over * k * .8; }
       place(x, y, x - lx, y - ly, t); lx = x; ly = y; sx = x; sy = y;
     } else {
-      if (!phase) { phase = 1; draw(pen, 1); intro.classList.add('reveal'); }
+      if (!phase) { phase = 1; draw(1); intro.classList.add('reveal'); }
       const v = ease(Math.min(1, (e - D) / M)), wm = rect($('.wordmark')), q = wm.w / 722;
       const tx = wm.x + (216.4 - 215) * q, ty = wm.y + (438.9 - 436) * q, s = 653 * q / w;
       b.style.transform = `translate(${(tx - x0) * v}px,${(ty - y0) * v}px) scale(${1 + (s - 1) * v})`;
@@ -218,7 +243,8 @@ const book = $('.book3d'), stage = $('.stage');
 function onScroll() {
   aim();
   const r = stage.getBoundingClientRect(), v = clamp((innerHeight - r.top) / (innerHeight + r.height), 0, 1);
-  if (motion) { book.style.setProperty('--ry', 46 - v * 44 + 'deg'); draw(pens[1], clamp((v - .22) / .33, 0, 1)); }
+  if (motion) { book.style.setProperty('--ry', 46 - v * 44 + 'deg'); }
+  drawBook(motion ? clamp((v - .22) / .33, 0, 1) : 1);
 }
 
 /* ---------- sign-up ---------- */
