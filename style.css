@@ -39,9 +39,22 @@ section,footer{position:relative}
 .motion .wm-ee{clip-path:inset(-10% -5% -10% 0);transition:clip-path .7s cubic-bezier(.4,0,.2,1)}
 .motion .playing .wm-ee{clip-path:inset(-10% 100% -10% 0)}
 .motion .playing .wm-b{opacity:0}
-.strip{display:grid;grid-template-columns:1fr minmax(0,31vw);gap:24px 40px;align-items:center;padding:22px var(--pad) 20px;background:#fff}
+.strip{display:grid;grid-template-columns:auto 1fr max(31vw,330px);gap:24px 28px;align-items:center;padding:22px var(--pad) 20px;background:#fff}
 .strip>*{position:relative;z-index:3}
 .strip p:first-child{font-weight:600;font-size:clamp(19px,1.75vw,28px);line-height:1.2;letter-spacing:-.015em;text-wrap:balance}
+.strip form{grid-column:3}
+
+/* scroll cue: a small ink arrow that draws itself, then dips now and then */
+.cue{grid-column:2;grid-row:1;justify-self:center;padding:4px 10px;transition:opacity .4s,visibility .4s}
+.cue svg{width:38px;height:57px;overflow:visible}
+.cue path{fill:none;stroke:#000;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.moved .cue{opacity:0;visibility:hidden}
+.motion .playing .cue{opacity:0}
+.motion .hero:not(.playing) .cue path{stroke-dasharray:1 2;animation:draw 1s .5s cubic-bezier(.5,0,.3,1) both}
+.motion .hero:not(.playing) .cue path+path{animation-duration:.35s;animation-delay:1.4s}
+.motion .hero:not(.playing) .cue svg{animation:dip 3.2s 2.2s ease-in-out infinite}
+@keyframes draw{0%{stroke-dashoffset:1.02;opacity:0}5%{opacity:1}100%{stroke-dashoffset:0;opacity:1}}
+@keyframes dip{0%,55%,100%{transform:none}70%{transform:translateY(7px)}82%{transform:translateY(-1px)}}
 
 /* forms */
 .field{display:flex;align-items:stretch;border-bottom:3px solid #000}
@@ -95,7 +108,11 @@ footer a[href]:hover{text-decoration:underline;text-decoration-color:var(--honey
 @media(max-width:760px){
   .bee{width:62px}
   button{padding:14px 16px}
-  .strip{grid-template-columns:minmax(0,1fr);gap:10px;padding-top:18px}
+  .strip{grid-template-columns:minmax(0,1fr);gap:10px;padding:18px var(--pad) 34px}
+  .strip form{grid-column:1}
+  .strip .cue{position:absolute;left:50%;bottom:0;transform:translateX(-50%)}
+  .cue svg{width:29px;height:43px}
+  .strip:has(.msg:not(:empty)) .cue{opacity:0;visibility:hidden}
   .lockup{flex-direction:column;align-items:center;top:2.2%;font-size:calc(max(100cqw,150.1cqh)*.031)}
   .lockup-text{margin:0 0 -.1em -2.7em}
   .wordmark{width:6.4em}

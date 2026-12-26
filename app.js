@@ -68,7 +68,9 @@ function waypoints() {
   if (small) { at(-26, jr.y + 60); at(-24, y - 40); at(f.x + 20, y); }
   else { at(W * .455, y - 50); at(f.x + 24, y); }
   at(f.x + f.w * .45, y);
-  const btn = rect($('.big button')); at(btn.x - (small ? 62 : 90), y - 1); at(btn.x - (small ? 34 : 52), y - (small ? 38 : 50), y + 60);
+  const btn = rect($('.big button')), r = btn.x + btn.w;
+  if (small) { at(r - 30, y); at(r - 14, y - 14); at(r - 24, btn.y - 15, y + 60); }  // passes behind the button and lands on top of it
+  else { at(btn.x - 90, y - 1); at(btn.x - 52, y - 50, y + 60); }
   return P;
 }
 
@@ -135,6 +137,7 @@ function ink(n) { // solid up to a gap behind the bee, then dots, as in the logo
   from = Math.floor(solid) - 2; to = Math.ceil(dots) + 1;
 }
 function aim() {
+  $('.hero').classList.toggle('moved', scrollY > 40);
   const max = main.offsetHeight - innerHeight || 1, s = clamp(scrollY, 0, max), y = s + innerHeight * (.5 + .3 * s / max);
   let a = 0, b = S.length - 1;
   while (a < b) { const m = (a + b) >> 1; S[m].k < y ? a = m + 1 : b = m; }
@@ -263,6 +266,9 @@ document.querySelectorAll('.signup').forEach(f => f.addEventListener('submit', a
   } catch { fail('That didn’t go through. Try again in a moment.'); }
   finally { btn.disabled = false; }
 }));
+
+/* ---------- scroll cue ---------- */
+$('.cue').addEventListener('click', e => { e.preventDefault(); $('#more').scrollIntoView(); }); // no #more in the address, so a reload still plays the intro
 
 /* ---------- go ---------- */
 const settle = () => { if (motion) return; cur = tgt = S.length - 1; ink(S.length + 20); const p = S[S.length - 1]; place(p.x, p.y, 0, 0, 0); };
