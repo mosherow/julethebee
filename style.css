@@ -48,16 +48,12 @@ section,footer{position:relative}
 .field input{flex:1;min-width:0;border:0;background:none;font:inherit;color:#000;padding:12px 8px 12px 0;border-radius:0;outline:0}
 .field:focus-within{box-shadow:0 3px 0 var(--honey)}
 input::placeholder{color:#595959;opacity:1}
-button,.btn{font:600 1em/1.2 Besley,Rockwell,Georgia,serif;border:0;border-radius:0;background:var(--honey);color:#000;padding:14px 22px;cursor:pointer;text-decoration:none;display:inline-block;white-space:nowrap;transition:background .2s,color .2s}
+button{font:600 1em/1.2 Besley,Rockwell,Georgia,serif;border:0;border-radius:0;background:var(--honey);color:#000;padding:14px 22px;cursor:pointer;text-decoration:none;display:inline-block;white-space:nowrap;transition:background .2s,color .2s}
 button:hover{background:#000;color:#fff}
-.btn:hover{background:#fff}
 button:disabled{opacity:.6;cursor:default}
 .msg{min-height:1.5em;font-size:.86em;padding-top:6px}
 .msg a{color:inherit}
 .big .field input{font-size:clamp(22px,2.4vw,36px)}
-.check{display:flex;gap:12px;align-items:center;margin-top:20px;cursor:pointer}
-.check input{appearance:none;width:24px;height:24px;border:2px solid #000;flex:none;margin:0;cursor:pointer;background:#fff}
-.check input:checked{background:var(--honey) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 11l4 4 8-10' fill='none' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E") center/18px no-repeat}
 
 /* tagline: small whisk, huge words */
 .tagline{padding:26vh var(--pad) 20vh}
@@ -81,23 +77,8 @@ figcaption{padding-top:12px;white-space:nowrap}
 .back-photo img{width:100%;aspect-ratio:1600/1066;object-fit:cover;object-position:0 50%;position:relative;z-index:1}
 .back-photo p{position:absolute;right:var(--pad);bottom:1.4%;z-index:3;font-size:7vw;font-weight:800;line-height:1.2;letter-spacing:-.045em}
 
-/* book */
-.book{background:#000;color:#fff;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:40px;padding:20vh var(--pad)}
-.stage{perspective:1600px;display:grid;place-items:center;position:relative;z-index:3}
-.book3d{--w:clamp(220px,27vw,430px);--d:calc(var(--w)*.13);width:var(--w);aspect-ratio:3/4.1;position:relative;transform-style:preserve-3d;transform:rotateZ(-4deg) rotateY(var(--ry,26deg));color:#000}
-.book3d>div{position:absolute;inset:0}
-.cover{background:#fff;padding:8% 9%;display:flex;flex-direction:column;justify-content:space-between;font-weight:600;font-size:calc(var(--w)*.05)}
-.cover span:first-child{font-size:calc(var(--w)*.115);line-height:1.02;letter-spacing:-.03em}
-.cover-b{position:relative;width:100%;aspect-ratio:1256/1042}
-.cover-b>*{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.book3d .spine{inset:0 100% 0 auto;width:var(--d);background:var(--honey);transform-origin:right;transform:rotateY(-90deg);display:grid;place-items:center}
-.spine span{writing-mode:vertical-rl;font-weight:600;font-size:calc(var(--d)*.4);white-space:nowrap}
-.book3d .pages{background:#ddd;transform:translateZ(calc(var(--d)*-1))}
-.book-copy{position:relative;z-index:3}
-.book h2{font-size:clamp(42px,5.9vw,108px)}
-.book-copy p{margin:28px 0 32px;max-width:28em}
-
 /* join */
+.join{padding-top:46vh}
 .join>img{width:100%;aspect-ratio:2.2;object-fit:cover;object-position:50% 100%;position:relative;z-index:3}
 .join-row{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;padding:13vh var(--pad) 10vh}
 .join h2{font-size:clamp(42px,5.9vw,108px)}
@@ -113,7 +94,6 @@ footer a:hover{text-decoration:underline;text-decoration-color:var(--honey);text
   .bee{width:62px}
   button{padding:14px 16px}
   .strip{grid-template-columns:minmax(0,1fr);gap:10px;padding-top:18px}
-  .strip br{display:none}
   .lockup{flex-direction:column;align-items:center;top:2.2%;font-size:calc(max(100cqw,150.1cqh)*.031)}
   .lockup-text{margin:0 0 -.1em -2.7em}
   .wordmark{width:6.4em}
@@ -126,8 +106,6 @@ footer a:hover{text-decoration:underline;text-decoration-color:var(--honey);text
   .back h2{font-size:13vw}
   .back-photo img{aspect-ratio:4/5}
   .back-photo p{font-size:13vw;bottom:0}
-  .book{grid-template-columns:1fr;gap:14vh;padding:16vh var(--pad)}
-  .book3d{--w:58vw}
   .join>img{aspect-ratio:1.05;object-position:92% 100%}
   .join-row{grid-template-columns:minmax(0,1fr);padding-top:9vh}
   .join h2{font-size:13vw}

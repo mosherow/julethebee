@@ -1,5 +1,3 @@
-// When the book goes on sale, paste the shop link here and the button becomes "Order the book".
-const ORDER_URL = '';
 // Where sign-ups go on the public site: paste a form service's address (Formspree, for example).
 // On this Mac, server.py saves them to a file instead.
 const SIGNUP_URL = '';
@@ -28,7 +26,7 @@ function waypoints() {
   const at = (x, y, key) => P.push({ x, y, key });
   const wm = rect($('.wordmark')), strip = rect($('.strip')), little = rect($('.little')), lot = rect($('.lot'));
   const ah = rect($('.about h2')), pasta = rect($('.pasta')), fig = rect($('.about figure'));
-  const bh = rect($('.back h2')), bp = rect($('.back-photo')), bk = rect($('.book')), b3 = rect($('.stage'));
+  const bh = rect($('.back h2')), bp = rect($('.back-photo'));
   const jr = rect($('.join-row')), jimg = rect($('.join>img')), f = rect($('.big .field'));
   // whisking: loops that widen as they travel
   const whisk = (x, y, r, n, dx) => { for (let i = 0; i <= n * 6; i++) { const a = Math.PI / 2 - i / 6 * 2 * Math.PI; at(x + dx * i / 6 + Math.cos(a) * r, y + Math.sin(a) * r * .8 - r * .8); } };
@@ -59,10 +57,9 @@ function waypoints() {
   at(W * .5, bp.y - 26); at(W * .22, bp.y - 10);
   at(...inPhoto(lap, .115, .3), bp.y + bp.h * .5);          // what she's laughing at
   at(-70, bp.y + bp.h * .42); at(-90, bp.y + bp.h * .8);
-  at(W * .1, bk.y + vh * .08, bk.y + vh * .1);
-  at(b3.x + b3.w * .5, b3.y - (small ? 46 : 64), b3.y + b3.h * .3); // over the top of the book
-  if (small) { at(W * .95, b3.y + b3.h * .4); at(W * .9, b3.y + b3.h + vh * .07); at(W * .3, b3.y + b3.h + vh * .06); at(-40, bk.y + bk.h - 200); at(W * .3, bk.y + bk.h - 40, bk.y + bk.h - 40); }
-  else { at(W * .53, b3.y + b3.h * .1); at(W * .8, bk.y + vh * .07); at(W * .97, b3.y + b3.h * .5); at(W * .8, bk.y + bk.h - vh * .09); at(W * .55, bk.y + bk.h - 50, bk.y + bk.h - 50); }
+  const g = bp.y + bp.h, gh = jimg.y - g;                   // drifts across the gap between the photos
+  at(W * .1, g + gh * .4, g + gh * .3); at(W * .42, g + gh * .66); at(W * .74, g + gh * .3); at(W * .9, g + gh * .52);
+  at(W * .72, g + gh * .84, g + gh * .84);
   at(W * .45, jimg.y + jimg.h * .5);                        // slips behind the photo
   const y = f.y + f.h - 2;
   at(W * (small ? .12 : .45), jr.y + (small ? 12 : 30), jr.y);
@@ -103,7 +100,7 @@ function build() {
     const t = (j - keys[i - 1][0]) / (keys[i][0] - keys[i - 1][0] || 1); S[j].k = keys[i - 1][1] + t * (keys[i][1] - keys[i - 1][1]);
   }
   // rough, dry-brush segments in the style of the logo stroke
-  const base = small ? 5 : 8, bk = rect($('.book')), strip = rect($('.strip')), heroEnd = strip.y, frag = document.createDocumentFragment();
+  const base = small ? 5 : 8, strip = rect($('.strip')), heroEnd = strip.y, frag = document.createDocumentFragment();
   const edge = S.map((p, i) => {
     const q = S[Math.min(i + 1, S.length - 1)], o = S[Math.max(i - 1, 0)], l = Math.hypot(q.x - o.x, q.y - o.y) || 1;
     const w = base * (.72 + .3 * Math.sin(i * .041) + .18 * Math.sin(i * .11 + 2)) / 2, n = [-(q.y - o.y) / l, (q.x - o.x) / l];
@@ -117,7 +114,7 @@ function build() {
     const p = document.createElementNS(NS, 'path'), f = v => v.toFixed(1);
     const pts = [[e[0], e[1]], mid(0, 1), [g[0], g[1]], [g[2], g[3]], mid(0, -1), [e[2], e[3]]];
     p.setAttribute('d', 'M' + pts.map(q => q.map(f).join(' ')).join('L') + 'Z');
-    const c = S[i].y > bk.y && S[i].y < bk.y + bk.h ? '#fff' : '#000';
+    const c = '#000';
     p.setAttribute('fill', c); p.setAttribute('stroke', c); p.setAttribute('stroke-width', .6);
     p.style.display = 'none'; p.off = (small && S[i].y < heroEnd + strip.h) || i < 14;
     frag.append(p); segs.push(p); shown.push(false);
@@ -196,7 +193,6 @@ function inker(cv) {
     ctx.drawImage(art, 0, 0);
   };
 }
-const drawBook = inker($('.cover-b canvas'));
 
 function playIntro() {
   if (!motion || scrollY > 40 || location.hash) { intro.classList.add('done'); return; }
@@ -238,40 +234,23 @@ function playIntro() {
   })(performance.now());
 }
 
-/* ---------- scroll: book turns and its B gets inked ---------- */
-const book = $('.book3d'), stage = $('.stage');
-function onScroll() {
-  aim();
-  const r = stage.getBoundingClientRect(), v = clamp((innerHeight - r.top) / (innerHeight + r.height), 0, 1);
-  if (motion) { book.style.setProperty('--ry', 46 - v * 44 + 'deg'); }
-  drawBook(motion ? clamp((v - .22) / .33, 0, 1) : 1);
-}
-
 /* ---------- sign-up ---------- */
-const list = $('.big'), bookBtn = $('#book-btn');
-if (ORDER_URL) { bookBtn.href = ORDER_URL; bookBtn.textContent = 'Order the book'; }
-else bookBtn.addEventListener('click', e => {
-  e.preventDefault(); list.elements.book.checked = true;
-  list.scrollIntoView({ block: 'center', behavior: motion ? 'smooth' : 'auto' });
-  list.elements.email.focus({ preventScroll: true });
-});
 document.querySelectorAll('.signup').forEach(f => f.addEventListener('submit', async e => {
   e.preventDefault();
   const msg = $('.msg', f), input = f.elements.email, btn = $('button', f), bad = 'That email doesn’t look right. Check it and try again.';
   const fail = m => { msg.textContent = m; input.setAttribute('aria-invalid', 'true'); input.focus(); };
   if (!input.value.trim() || !input.checkValidity()) return fail(bad);
   if (!LOCAL && !SIGNUP_URL) { // never pretend an address was saved
-    msg.innerHTML = 'The list opens soon. Until then, find me at <a href="https://www.instagram.com/jule.thebee">@jule.thebee</a>.';
+    msg.innerHTML = 'The list opens soon. Until then, find me at <a href="https://www.instagram.com/julethebee">@julethebee</a>.';
     return;
   }
   btn.disabled = true; msg.textContent = '';
   try {
-    const book = !!f.elements.book?.checked;
-    const r = await fetch(LOCAL ? '/api/subscribe' : SIGNUP_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ email: input.value, book }) });
+    const r = await fetch(LOCAL ? '/api/subscribe' : SIGNUP_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ email: input.value }) });
     if (r.status === 422) return fail(bad);
     if (!r.ok) throw 0;
     input.removeAttribute('aria-invalid'); input.value = '';
-    msg.textContent = book ? 'You’re on the list, and in line for the book.' : 'You’re on the list.';
+    msg.textContent = 'You’re on the list.';
     loop();
   } catch { fail('That didn’t go through. Try again in a moment.'); }
   finally { btn.disabled = false; }
@@ -280,13 +259,13 @@ document.querySelectorAll('.signup').forEach(f => f.addEventListener('submit', a
 /* ---------- go ---------- */
 const settle = () => { if (motion) return; cur = tgt = S.length - 1; ink(S.length + 20); const p = S[S.length - 1]; place(p.x, p.y, 0, 0, 0); };
 function init() {
-  build(); onScroll(); cur = tgt;
+  build(); aim(); cur = tgt;
   if (motion) { playIntro(); requestAnimationFrame(frame); } else settle();
-  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('scroll', aim, { passive: true });
   let w = main.clientWidth, h = main.offsetHeight, timer;
   new ResizeObserver(() => {
     if (main.clientWidth === w && main.offsetHeight === h) return;
-    clearTimeout(timer); timer = setTimeout(() => { w = main.clientWidth; h = main.offsetHeight; build(); onScroll(); cur = tgt; settle(); }, 150);
+    clearTimeout(timer); timer = setTimeout(() => { w = main.clientWidth; h = main.offsetHeight; build(); aim(); cur = tgt; settle(); }, 150);
   }).observe(main);
 }
 Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]).then(init);
