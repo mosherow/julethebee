@@ -134,7 +134,7 @@ footer a[href]:hover{text-decoration:underline;text-decoration-color:var(--honey
   .back-photo h2{font-size:12vw;bottom:2.5%}
   .join>img{aspect-ratio:1.05;object-position:22% 100%}
   .join-row{grid-template-columns:minmax(0,1fr);padding-top:9vh}
-  .join h2{font-size:13vw}
+  .join h2{font-size:11.4vw;white-space:nowrap}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 .msg a{color:inherit}
