@@ -30,7 +30,7 @@ function waypoints() {
   let silver = false;
   const at = (x, y, key) => P.push({ x, y, key, silver });
   const wm = rect($('.wordmark')), strip = stripRect(), little = rect($('.little')), lot = rect($('.lot'));
-  const ah = rect($('.about h2')), pasta = rect($('.pasta')), fig = rect($('.about figure'));
+  const ah = rect($('.about h2')), pasta = rect($('.pasta')), fig = rect($('.about figure')), bio = rect($('.bio')), bt = rect($('.bio h2')), bb = bio.y + bio.h;
   const bp = rect($('.back-photo')), bk = rect($('.back')), bh = { y: bk.y, h: bp.y - bk.y };  // the gap above the photo
   const jr = rect($('.join-row')), jimg = rect($('.join>img')), f = rect($('.big .field'));
   // the whisk, in one unbroken silver line. x, y is the tip of the wires; it slants down to the end of the handle.
@@ -74,7 +74,8 @@ function waypoints() {
     at(W * .955, lot.y + 10, lot.y + 10); at(W * .94, lot.y + lot.h * .5); at(W * .7, lot.y + lot.h + 30, lot.y + lot.h + 40);
     at(W * .12, ah.y - 24); at(-30, ah.y + ah.h * .6); at(W * .06, pasta.y + 40, pasta.y + 40);
     at(W * .04, pasta.y + pasta.h * .6); at(-40, fig.y); at(-40, fig.y + fig.h + 10);
-    at(W * .4, fig.y + fig.h + 56, fig.y + fig.h + 30); at(W * .93, bh.y - 20); at(W * .95, bh.y + bh.h * .6);
+    at(W * .4, fig.y + fig.h + 56, fig.y + fig.h + 30); at(W * .85, bt.y - 50); at(W + 50, bt.y + 20, bt.y + 20);  // off the edge while the story is read
+    at(W + 50, bb - 20, bb - 20); at(W * .93, bb + 50); at(W * .95, bh.y + bh.h * .6);
   } else {
     at(wm.x + wm.w * .325, wm.y + wm.h * .17, vh * .5 + 8);
     at(wm.x + wm.w * .75, wm.y - 6); at(W * .665, wm.y + wm.h * .45);
@@ -86,8 +87,8 @@ function waypoints() {
     at(x + len * .83, y + len * .69); at(x + len * .92, y + len * .735); at(x + len * 1.05, y + len * .755); at(W * .9, lot.y - 24); at(W * .955, lot.y + 40, lot.y - 40);
     at(W * .955, lot.y + lot.h * .5); at(W * .8, lot.y + lot.h + 50, lot.y + lot.h + 50);
     at(W * .42, ah.y - 6); at(W * .1, ah.y + 22); at(W * .02, ah.y + ah.h * .55); at(W * .06, ah.y + ah.h + 70, ah.y + ah.h + 60);
-    at(W * .42, ah.y + ah.h + 110); at(W * .44, pasta.y + pasta.h * .85); at(fig.x + fig.w + 60, fig.y + fig.h * .5);
-    at(fig.x + fig.w + 80, fig.y + fig.h - 60, fig.y + fig.h - 60);
+    at(W * .42, ah.y + ah.h + 110); at(W * .44, pasta.y + pasta.h * .85); const gx = (fig.x + fig.w + bt.x) / 2;  // down between the portrait and the story, then under it
+    at(gx + 6, bt.y - 20); at(gx - 8, (bt.y + bb) / 2); at(gx, bb - 14, bb - 14); at(bt.x + 60, bb + 56);
     at(W * .72, bh.y - vh * .06); at(W * .93, bh.y + bh.h * .35); at(W * .8, bh.y + bh.h * .85, bh.y + bh.h * .85);
   }
   const lap = $('.back-photo img');
