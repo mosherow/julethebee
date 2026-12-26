@@ -9,7 +9,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const main = $('#page'), svg = $('.line'), bee = $('.bee'), intro = $('.intro');
 const motion = document.documentElement.classList.contains('motion');
 const NS = 'http://www.w3.org/2000/svg';
-const STEP = 3.5, K = 7 / STEP, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const STEP = 7, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /* ---------- the ink line: one stroke from the logo to the email box ---------- */
 let S = [], segs = [], shown = [], cur = 0, tgt = 0, small = false;
@@ -28,30 +28,26 @@ function waypoints() {
   const at = (x, y, key) => P.push({ x, y, key });
   const wm = rect($('.wordmark')), strip = rect($('.strip')), little = rect($('.little')), lot = rect($('.lot'));
   const ah = rect($('.about h2')), pasta = rect($('.pasta')), fig = rect($('.about figure'));
-  const bp = rect($('.back-photo')), bk = rect($('.back')), bh = { y: bk.y, h: bp.y - bk.y };  // the gap above the photo
+  const bh = rect($('.back h2')), bp = rect($('.back-photo'));
   const jr = rect($('.join-row')), jimg = rect($('.join>img')), f = rect($('.big .field'));
-  // whisking: a wide arc curls in over the top, tightens, then runs into n round loops (y is their centre)
-  const whisk = (x, y, r, n, dx) => { for (let i = -12; i <= n * 24; i++) {
-    const t = i / 24, a = Math.PI / 2 - t * 2 * Math.PI, k = t < 0 ? r * (1 + .5 * (2 * t) ** 2) : r;
-    at(x + dx * Math.max(0, t) + Math.cos(a) * k * (1 + dx / r / 4), y + Math.sin(a) * k); } };  // a touch wide, since moving along narrows each loop
-  const lr = document.createRange(); lr.selectNodeContents($('.little')); const lx = lr.getBoundingClientRect().right;  // where "whisking." ends
+  // whisking: loops that widen as they travel
+  const whisk = (x, y, r, n, dx) => { for (let i = 0; i <= n * 6; i++) { const a = Math.PI / 2 - i / 6 * 2 * Math.PI; at(x + dx * i / 6 + Math.cos(a) * r, y + Math.sin(a) * r * .8 - r * .8); } };
 
   at(wm.x + wm.w * .325, wm.y + wm.h * .17, vh * .5 + 8);
   if (small) {
     at(W * .8, wm.y + wm.h * .1); at(W * .93, wm.y + wm.h * 1.2);
     at(W + 30, strip.y + strip.h + 20, strip.y + strip.h + 30);
-    at(W * .8, little.y - 30); at(W * .66, little.y + little.h - 2);
-    const r = W * .07, cy = little.y + little.h + 14 + r * 1.5; whisk(W * .38, cy, r, 5, W * .085);
-    at(W * .9, cy + r + 24, lot.y - 20); at(W * .95, cy + r + 80); at(W * .94, lot.y + lot.h * .5); at(W * .7, lot.y + lot.h + 30, lot.y + lot.h + 40);
+    at(W * .74, little.y - 40); at(W * .6, little.y + 34);
+    whisk(W * .56, little.y + little.h + vh * .12, 30, 3, 34);
+    at(W * .9, lot.y - 40, lot.y - 20); at(W * .93, lot.y + lot.h * .5); at(W * .7, lot.y + lot.h + 30, lot.y + lot.h + 40);
     at(W * .12, ah.y - 24); at(-30, ah.y + ah.h * .6); at(W * .06, pasta.y + 40, pasta.y + 40);
     at(W * .04, pasta.y + pasta.h * .6); at(-40, fig.y); at(-40, fig.y + fig.h + 10);
     at(W * .4, fig.y + fig.h + 56, fig.y + fig.h + 30); at(W * .93, bh.y - 20); at(W * .95, bh.y + bh.h * .6);
   } else {
     at(wm.x + wm.w * .75, wm.y - 6); at(W * .665, wm.y + wm.h * .45);
-    at(W * .675, strip.y * .7); const fx = rect($('.strip form')).x;  // stay left of the email box
-    at(Math.min(W * .61, fx - 10), strip.y + 4); at(Math.min(W * .53, fx - 28), strip.y + strip.h, strip.y + strip.h);
-    at(Math.max(W * .48, lx + 235), little.y - vh * .075); 
-    whisk(Math.max(W * .3, lx + 105), little.y + 88, 64, 5, 62);
+    at(W * .675, strip.y * .7); at(W * .61, strip.y + 6); at(W * .53, strip.y + strip.h, strip.y + strip.h);
+    at(W * .5, little.y - vh * .1); at(W * .3, little.y - 6);
+    whisk(W * .3, little.y + vh * .17, 66, 5, 62);
     at(W * .78, little.y + 30); at(W * .95, lot.y - 10, lot.y + 10);
     at(W * .955, lot.y + lot.h * .5); at(W * .8, lot.y + lot.h + 50, lot.y + lot.h + 50);
     at(W * .42, ah.y - 6); at(W * .1, ah.y + 22); at(W * .02, ah.y + ah.h * .55); at(W * .06, ah.y + ah.h + 70, ah.y + ah.h + 60);
@@ -111,20 +107,20 @@ function build() {
   const base = small ? 5 : 8, strip = rect($('.strip')), heroEnd = strip.y, frag = document.createDocumentFragment();
   const edge = S.map((p, i) => {
     const q = S[Math.min(i + 1, S.length - 1)], o = S[Math.max(i - 1, 0)], l = Math.hypot(q.x - o.x, q.y - o.y) || 1;
-    const w = base * (.72 + .3 * Math.sin(i / K * .041) + .18 * Math.sin(i / K * .11 + 2)) / 2, n = [-(q.y - o.y) / l, (q.x - o.x) / l];
-    const a = w + (rnd() - .5) * base * .2, b = w + (rnd() - .5) * base * .2;
+    const w = base * (.72 + .3 * Math.sin(i * .041) + .18 * Math.sin(i * .11 + 2)) / 2, n = [-(q.y - o.y) / l, (q.x - o.x) / l];
+    const a = w + (rnd() - .5) * base * .3, b = w + (rnd() - .5) * base * .3;
     return [p.x + n[0] * a, p.y + n[1] * a, p.x - n[0] * b, p.y - n[1] * b, n, w];
   });
   segs = []; shown = [];
   for (let i = 0; i < S.length - 1; i++) {
-    const e = edge[i], g = edge[i + 1], j = () => (rnd() - .5) * base * .2;
+    const e = edge[i], g = edge[i + 1], j = () => (rnd() - .5) * base * .32;
     const mid = (k, s) => { const w = (e[5] + g[5]) / 2 + j(); return [(S[i].x + S[i + 1].x) / 2 + s * e[4][0] * w, (S[i].y + S[i + 1].y) / 2 + s * e[4][1] * w]; };
     const p = document.createElementNS(NS, 'path'), f = v => v.toFixed(1);
     const pts = [[e[0], e[1]], mid(0, 1), [g[0], g[1]], [g[2], g[3]], mid(0, -1), [e[2], e[3]]];
     p.setAttribute('d', 'M' + pts.map(q => q.map(f).join(' ')).join('L') + 'Z');
     const c = '#000';
     p.setAttribute('fill', c); p.setAttribute('stroke', c); p.setAttribute('stroke-width', .6);
-    p.style.display = 'none'; p.off = (small && S[i].y < heroEnd + strip.h) || i < 14 * K;
+    p.style.display = 'none'; p.off = (small && S[i].y < heroEnd + strip.h) || i < 14;
     frag.append(p); segs.push(p); shown.push(false);
   }
   svg.append(frag);
@@ -132,10 +128,10 @@ function build() {
 }
 let from = 0, to = 0;
 function ink(n) { // solid up to a gap behind the bee, then dots, as in the logo
-  const solid = n - (small ? 9 : 14) * K, dots = n - (small ? 4 : 6) * K;
+  const solid = n - (small ? 9 : 14), dots = n - (small ? 4 : 6);
   const a = Math.max(0, Math.min(from, Math.floor(solid) - 2)), b = Math.min(segs.length, Math.max(to, Math.ceil(dots) + 1));
   for (let i = a; i < b; i++) {
-    const on = !segs[i].off && (i < solid || (i < dots && Math.floor(i / K) % 3 === 0));
+    const on = !segs[i].off && (i < solid || (i < dots && i % 3 === 0));
     if (on !== shown[i]) { segs[i].style.display = on ? '' : 'none'; shown[i] = on; }
   }
   from = Math.floor(solid) - 2; to = Math.ceil(dots) + 1;
@@ -246,7 +242,7 @@ function playIntro() {
 /* ---------- substack placeholder ---------- */
 if (SUBSTACK_URL) {
   const a = $('.substack');
-  a.href = SUBSTACK_URL; a.target = '_blank'; a.rel = 'noopener'; $('span', a).textContent = 'Now serving on';
+  a.href = SUBSTACK_URL; a.target = '_blank'; a.rel = 'noopener'; $('span', a).textContent = 'Read more on';
 }
 
 /* ---------- sign-up ---------- */
