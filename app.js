@@ -1,3 +1,5 @@
+// When her Substack exists, paste its address here: the footer entry becomes a live link.
+const SUBSTACK_URL = '';
 // Where sign-ups go on the public site: paste a form service's address (Formspree, for example).
 // On this Mac, server.py saves them to a file instead.
 const SIGNUP_URL = '';
@@ -232,6 +234,12 @@ function playIntro() {
     }
     requestAnimationFrame(step);
   })(performance.now());
+}
+
+/* ---------- substack placeholder ---------- */
+if (SUBSTACK_URL) {
+  const a = $('.substack');
+  a.href = SUBSTACK_URL; a.target = '_blank'; a.rel = 'noopener'; $('span', a).textContent = 'Read more on';
 }
 
 /* ---------- sign-up ---------- */
