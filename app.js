@@ -35,7 +35,7 @@ function waypoints() {
 
   at(wm.x + wm.w * .325, wm.y + wm.h * .17, vh * .5 + 8);
   if (small) {
-    at(W * .84, wm.y + wm.h * .1); at(W + 30, wm.y + wm.h * .7);
+    at(W * .8, wm.y + wm.h * .1); at(W * .93, wm.y + wm.h * 1.2);
     at(W + 30, strip.y + strip.h + 20, strip.y + strip.h + 30);
     at(W * .74, little.y - 40); at(W * .6, little.y + 34);
     whisk(W * .56, little.y + little.h + vh * .12, 30, 3, 34);
@@ -44,12 +44,9 @@ function waypoints() {
     at(W * .04, pasta.y + pasta.h * .6); at(-40, fig.y); at(-40, fig.y + fig.h + 10);
     at(W * .4, fig.y + fig.h + 56, fig.y + fig.h + 30); at(W * .93, bh.y - 20); at(W * .95, bh.y + bh.h * .6);
   } else {
-    // over her head and down the clear strip beside her, so it never crosses the figures or the form
-    const im = rect($('.hero-frame img')), beside = wm.x + wm.w < W * .6, edge = W * .976;
-    at(wm.x + wm.w * .75, Math.max(16, wm.y - 6));
-    if (beside) at(im.x + im.w * .8, Math.max(20, im.y - 22)); else at(W * .9, wm.y + wm.h * .3);
-    at(edge, strip.y * .42, vh * .64); at(edge, strip.y); at(edge, strip.y + strip.h + 10, strip.y + strip.h);
-    at(W * .62, little.y - vh * .11); at(W * .3, little.y - 6);
+    at(wm.x + wm.w * .75, wm.y - 6); at(W * .665, wm.y + wm.h * .45);
+    at(W * .675, strip.y * .7); at(W * .61, strip.y + 6); at(W * .53, strip.y + strip.h, strip.y + strip.h);
+    at(W * .5, little.y - vh * .1); at(W * .3, little.y - 6);
     whisk(W * .3, little.y + vh * .17, 66, 5, 62);
     at(W * .78, little.y + 30); at(W * .95, lot.y - 10, lot.y + 10);
     at(W * .955, lot.y + lot.h * .5); at(W * .8, lot.y + lot.h + 50, lot.y + lot.h + 50);
