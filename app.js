@@ -27,30 +27,39 @@ let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 
 function waypoints() {
   const W = main.clientWidth, vh = innerHeight, P = [];
-  const at = (x, y, key) => P.push({ x, y, key });
+  let silver = false;
+  const at = (x, y, key) => P.push({ x, y, key, silver });
   const wm = rect($('.wordmark')), strip = stripRect(), little = rect($('.little')), lot = rect($('.lot'));
   const ah = rect($('.about h2')), pasta = rect($('.pasta')), fig = rect($('.about figure'));
   const bp = rect($('.back-photo')), bk = rect($('.back')), bh = { y: bk.y, h: bp.y - bk.y };  // the gap above the photo
   const jr = rect($('.join-row')), jimg = rect($('.join>img')), f = rect($('.big .field'));
-  // the whisk, in one unbroken line: down around the end of the handle (right), along its underside to the neck,
-  // out and around each wire (left), then back along the top of the handle and off its end.
+  // the whisk, in one unbroken silver line. x, y is the tip of the wires; it slants down to the end of the handle.
+  // The bee comes in at the tip and down the middle, loops each wire, draws around the handle,
+  // then finishes the middle line through the handle and leaves off its end.
   // Each wire is [half-width, length, droop], all a little different so it looks drawn by hand.
   const whisk = (x, y, len, tilt, wires) => {
     const c = Math.cos(tilt), s = Math.sin(tilt), neck = .57, h = .025, top = .043, cap = .05, PI = Math.PI;
     const p = (u, v) => at(x + (u * c - v * s) * len, y + (u * s + v * c) * len);
     const span = 1 - cap - neck - .02;
-    for (let i = 0; i < 6; i++) { const a = i / 6 * PI / 2; p(1 - cap + Math.cos(a) * cap, Math.sin(a) * top); }
-    for (let i = 0; i <= 8; i++) { const t = i / 8; p(1 - cap - t * span, top + (h - top) * t + .012 * Math.sin(t * PI) ** 2); }
+    // half a turn around the collar, on the handle side (1) or the wire side (-1)
+    const turn = (u, v0, v1, side, k) => { for (let i = 1; i < 6; i++) { const a = i / 6 * PI; p(u + side * Math.sin(a) * h * k, (v0 + v1) / 2 + (v0 - v1) / 2 * Math.cos(a)); } };
+    p(-.03, 0); silver = true;
+    for (let i = 0; i <= 10; i++) { const t = i / 10; p(t * neck, .007 * Math.sin(t * 5)); }
+    turn(neck, 0, h, 1, 1);
     wires.forEach(([w, l, d], n) => {
       const nk = neck - n * .007;
-      for (let i = 1; i <= 48; i++) {
+      for (let i = 0; i <= 48; i++) {
         const f = i / 48 * 2 * PI, out = Math.sin(f / 2);
         p(nk - neck * l * (1 - Math.cos(f)) / 2, h * Math.cos(f / 2) + w / .77 * Math.sin(f) * out + d * out ** 2 + .005 * Math.sin(f * 3 + n * 2) * out);
       }
-      if (n < wires.length - 1) for (let i = 1; i < 8; i++) { const a = -PI / 2 + i / 8 * PI; p(nk + Math.cos(a) * h * (1.2 + n * .35), Math.sin(a) * h * (1 + n * .12)); }  // winding the collar
+      if (n < wires.length - 1) turn(nk, -h, h, 1, 1.2 + n * .35);
     });
     for (let i = 1; i <= 8; i++) { const t = i / 8; p(neck + .02 + t * span, -h + (h - top) * t - .007 * Math.sin(t * PI) ** 2); }
-    for (let i = 1; i <= 6; i++) { const a = -PI / 2 + i / 6 * PI / 2; p(1 - cap + Math.cos(a) * (cap + .008), Math.sin(a) * top); }
+    for (let i = 1; i < 12; i++) { const a = -PI / 2 + i / 12 * PI; p(1 - cap + Math.cos(a) * cap, Math.sin(a) * top); }
+    for (let i = 0; i <= 8; i++) { const t = i / 8; p(1 - cap - t * span, top + (h - top) * t + .012 * Math.sin(t * PI) ** 2); }
+    turn(neck, h, 0, -1, .8);
+    for (let i = 0; i <= 8; i++) { const t = i / 8; p(neck + t * (1 - neck), -.005 * Math.sin(t * 6)); }
+    silver = false;
   };
   const lr = document.createRange(); lr.selectNodeContents($('.little')); const lx = lr.getBoundingClientRect().right;  // where "whisking." ends
 
@@ -59,10 +68,10 @@ function waypoints() {
     at(wm.x + wm.w * .997 + bw * .42, wm.y + wm.h * .735 - bw * .22, vh * .5 + 8);
     at(W * .95, wm.y + wm.h * 1.5);
     at(W + 30, strip.y + strip.h + 20, strip.y + strip.h + 30);
-    const len = W * .83, ty = little.y + little.h, x = W * .06, y = ty + 98, ey = y - len * .11;
-    at(W * .955, little.y + 4);
-    whisk(x, y, len, -.11, [[.18, 1, .004], [.112, .915, .014], [.042, .965, -.012]]);
-    at(W * .935, ey + 58); at(W * .955, lot.y + 10, lot.y + 10); at(W * .94, lot.y + lot.h * .5); at(W * .7, lot.y + lot.h + 30, lot.y + lot.h + 40);
+    const tilt = .86, x = lx + 21, len = (W - 16 - x) / Math.cos(tilt), y = little.y + little.h / 2 - len * .31, sb = strip.y + strip.h;  // the line stays below the opening screen
+    at(x + len * .36, sb + 22); at(x + len * .1, sb + 10); at(x - len * .02, sb + 12); at(x - len * .07, (sb + 12 + y) / 2); at(x - len * .05, y - len * .04);
+    whisk(x, y, len, tilt, [[.18, 1, .004], [.112, .915, .014], [.05, .965, -.012]]);
+    at(W * .955, lot.y + 10, lot.y + 10); at(W * .94, lot.y + lot.h * .5); at(W * .7, lot.y + lot.h + 30, lot.y + lot.h + 40);
     at(W * .12, ah.y - 24); at(-30, ah.y + ah.h * .6); at(W * .06, pasta.y + 40, pasta.y + 40);
     at(W * .04, pasta.y + pasta.h * .6); at(-40, fig.y); at(-40, fig.y + fig.h + 10);
     at(W * .4, fig.y + fig.h + 56, fig.y + fig.h + 30); at(W * .93, bh.y - 20); at(W * .95, bh.y + bh.h * .6);
@@ -71,11 +80,10 @@ function waypoints() {
     at(wm.x + wm.w * .75, wm.y - 6); at(W * .665, wm.y + wm.h * .45);
     const fx = rect($('.strip form')).x;  // stay left of the email box
     at(W * .675, strip.y * .7); at(Math.min(W * .61, fx - 10), strip.y + 4); at(Math.min(W * .53, fx - 28), strip.y + strip.h, strip.y + strip.h);
-    const len = Math.min(W * .46, 620), x = lx + 44, y = little.y + 62, ey = y - len * .1;
-    const sb = strip.y + strip.h, gap = ey - sb;  // an easy curve down from the bar to the handle
-    at(x + len * .76, sb + gap * .36, little.y - 150); at(x + len * .95, sb + gap * .66);
-    whisk(x, y, len, -.1, [[.17, 1, .003], [.118, .93, .012], [.07, .975, -.012], [.024, .9, .008]].filter((w, i) => len > 480 || i !== 2));
-    at(x + len * 1.025, ey + len * .1); at(x + len * 1.09, ey + len * .19); at(x + len * 1.2, ey + len * .25); at(W * .9, lot.y - 24); at(W * .955, lot.y + 40, lot.y - 40);
+    const tilt = .7, len = Math.min(W * .42, 560), x = lx + len * .24, y = little.y + little.h / 2 - len * .29;
+    at(x + len * .3, y - len * .1, little.y - 150); at(x + len * .11, y - len * .14); at(x, y - len * .135); at(x - len * .06, y - len * .095); at(x - len * .06, y - len * .045);
+    whisk(x, y, len, tilt, [[.17, 1, .003], [.118, .93, .012], [.066, .975, -.012]].filter((w, i) => len > 400 || i !== 1));
+    at(x + len * .83, y + len * .69); at(x + len * .92, y + len * .735); at(x + len * 1.05, y + len * .755); at(W * .9, lot.y - 24); at(W * .955, lot.y + 40, lot.y - 40);
     at(W * .955, lot.y + lot.h * .5); at(W * .8, lot.y + lot.h + 50, lot.y + lot.h + 50);
     at(W * .42, ah.y - 6); at(W * .1, ah.y + 22); at(W * .02, ah.y + ah.h * .55); at(W * .06, ah.y + ah.h + 70, ah.y + ah.h + 60);
     at(W * .42, ah.y + ah.h + 110); at(W * .44, pasta.y + pasta.h * .85); at(fig.x + fig.w + 60, fig.y + fig.h * .5);
@@ -119,7 +127,7 @@ function build() {
       const t = j / n, t2 = t * t, t3 = t2 * t, h0 = 2 * t3 - 3 * t2 + 1, h1 = t3 - 2 * t2 + t, h2 = 3 * t2 - 2 * t3, h3 = t3 - t2;
       const p = { x: h0 * b.x + h1 * m1[0] + h2 * c.x + h3 * m2[0], y: h0 * b.y + h1 * m1[1] + h2 * c.y + h3 * m2[1] };
       const ds = Math.hypot(p.x - last.x, p.y - last.y); len += ds; carry += ds; last = p;
-      if (carry >= STEP) { S.push(p); carry = 0; }
+      if (carry >= STEP) { p.silver = b.silver && c.silver; S.push(p); carry = 0; }
     }
     if (c.key != null) keys.push([S.length - 1, c.key]);
   }
@@ -134,18 +142,21 @@ function build() {
   const base = small ? 5 : 8, strip = stripRect(), heroEnd = strip.y, frag = document.createDocumentFragment();
   const edge = S.map((p, i) => {
     const q = S[Math.min(i + 1, S.length - 1)], o = S[Math.max(i - 1, 0)], l = Math.hypot(q.x - o.x, q.y - o.y) || 1;
-    const w = base * (.72 + .3 * Math.sin(i / K * .041) + .18 * Math.sin(i / K * .11 + 2)) / 2, n = [-(q.y - o.y) / l, (q.x - o.x) / l];
-    const a = w + (rnd() - .5) * base * .2, b = w + (rnd() - .5) * base * .2;
+    const wave = .3 * Math.sin(i / K * .041) + .18 * Math.sin(i / K * .11 + 2);
+    const w = base * (p.silver ? .52 + wave * .45 : .72 + wave) / 2, n = [-(q.y - o.y) / l, (q.x - o.x) / l];
+    const rough = base * (p.silver ? .12 : .2), a = w + (rnd() - .5) * rough, b = w + (rnd() - .5) * rough;
     return [p.x + n[0] * a, p.y + n[1] * a, p.x - n[0] * b, p.y - n[1] * b, n, w];
   });
+  // brushed silver: light catches the wire where it turns, with a slow shimmer along it
+  const sheen = (i, n) => { const v = Math.round(164 + 34 * Math.abs(n[0] * .5 - n[1] * .87) * Math.sin(i / K * .07 + 1) + 16 * Math.sin(i / K * .19) + (rnd() - .5) * 12); return `rgb(${v - 5},${v},${v + 6})`; };
   segs = []; shown = [];
   for (let i = 0; i < S.length - 1; i++) {
-    const e = edge[i], g = edge[i + 1], j = () => (rnd() - .5) * base * .2;
+    const e = edge[i], g = edge[i + 1], j = () => (rnd() - .5) * base * (S[i].silver ? .12 : .2);
     const mid = (k, s) => { const w = (e[5] + g[5]) / 2 + j(); return [(S[i].x + S[i + 1].x) / 2 + s * e[4][0] * w, (S[i].y + S[i + 1].y) / 2 + s * e[4][1] * w]; };
     const p = document.createElementNS(NS, 'path'), f = v => v.toFixed(1);
     const pts = [[e[0], e[1]], mid(0, 1), [g[0], g[1]], [g[2], g[3]], mid(0, -1), [e[2], e[3]]];
     p.setAttribute('d', 'M' + pts.map(q => q.map(f).join(' ')).join('L') + 'Z');
-    const c = '#000';
+    const c = S[i].silver ? sheen(i, e[4]) : '#000';
     p.setAttribute('fill', c); p.setAttribute('stroke', c); p.setAttribute('stroke-width', .6);
     p.style.display = 'none'; p.off = (small && S[i].y < heroEnd + strip.h) || i < 14 * K;
     frag.append(p); segs.push(p); shown.push(false);
