@@ -100,7 +100,7 @@ figcaption{padding-top:12px;white-space:nowrap}
 /* join */
 .join{padding-top:46vh}
 .join>img{width:100%;aspect-ratio:2.2;object-fit:cover;object-position:50% 100%;position:relative;z-index:3}
-.join-row{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;padding:13vh var(--pad) 10vh}
+.join-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start;padding:13vh var(--pad) 10vh}
 .join h2{font-size:clamp(42px,5.9vw,108px)}
 .join-row>*{position:relative;z-index:3}
 .join form{padding-top:2.2vw}
@@ -138,3 +138,6 @@ footer a[href]:hover{text-decoration:underline;text-decoration-color:var(--honey
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 .msg a{color:inherit}
+/* room for "Your email" beside the longer bottom button */
+@media(max-width:385px){.big button{white-space:normal;text-wrap:balance;width:8.6em;padding:10px 12px}}
+@media(min-width:761px) and (max-width:900px){.big button{padding:14px 12px}}

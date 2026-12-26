@@ -104,7 +104,7 @@ function waypoints() {
   else { at(W * .455, y - 50); at(f.x + 24, y); }
   at(f.x + f.w * .45, y);
   const btn = rect($('.big button')), r = btn.x + btn.w;
-  if (small) { at(r - 30, y); at(r - 14, y - 14); at(r - 24, btn.y - 15, y + 60); }  // passes behind the button and lands on top of it
+  if (small || btn.x - f.x < 260) { at(r - 30, y); at(r - 14, y - 14); at(r - (small ? 24 : 16), btn.y - (small ? 15 : 32), y + 60); }  // passes behind the button and lands on top of it
   else { at(btn.x - 90, y - 1); at(btn.x - 52, y - 50, y + 60); }
   return P;
 }
