@@ -121,7 +121,7 @@ footer a[href]:hover{text-decoration:underline;text-decoration-color:var(--honey
   .cue svg{width:29px;height:43px}
   .strip:has(.msg:not(:empty)) .cue{opacity:0;visibility:hidden}
   .lockup{flex-direction:column;align-items:center;top:2.2%;font-size:calc(max(100cqw,150.1cqh)*.031)}
-  .lockup-text{margin:0 0 -.1em -2.7em}
+  .lockup-text{margin:0 0 -.1em -3.52em}  /* centred between the hood's left edge and the top of the B */
   .wordmark{width:6.4em}
   .tagline{padding:18vh var(--pad) 14vh}
   .little{margin-bottom:max(24vh,205px)}

@@ -32,20 +32,25 @@ function waypoints() {
   const ah = rect($('.about h2')), pasta = rect($('.pasta')), fig = rect($('.about figure'));
   const bp = rect($('.back-photo')), bk = rect($('.back')), bh = { y: bk.y, h: bp.y - bk.y };  // the gap above the photo
   const jr = rect($('.join-row')), jimg = rect($('.join>img')), f = rect($('.big .field'));
-  // the whisk, in one unbroken line: along the handle, around its end, back to the neck,
-  // out and around each wire, then straight through the middle and off the tip
+  // the whisk, in one unbroken line: down around the end of the handle (right), along its underside to the neck,
+  // out and around each wire (left), then back along the top of the handle and off its end.
+  // Each wire is [half-width, length, droop], all a little different so it looks drawn by hand.
   const whisk = (x, y, len, tilt, wires) => {
-    const c = Math.cos(tilt), s = Math.sin(tilt), neck = .43, h = .026, bulb = 1 - neck;
+    const c = Math.cos(tilt), s = Math.sin(tilt), neck = .57, h = .025, top = .043, cap = .05, PI = Math.PI;
     const p = (u, v) => at(x + (u * c - v * s) * len, y + (u * s + v * c) * len);
-    const top = .044, cap = .052;
-    for (let i = 0; i <= 8; i++) { const t = i / 8; p(neck - .02 - t * (neck - .02 - cap), -(h + (top - h) * t) - .01 * Math.sin(t * Math.PI) ** 2); }
-    for (let i = 1; i < 12; i++) { const a = -Math.PI / 2 - i / 12 * Math.PI; p(cap + Math.cos(a) * cap, Math.sin(a) * top); }
-    for (let i = 8; i >= 0; i--) { const t = i / 8; p(neck - .02 - t * (neck - .02 - cap), (h + (top - h) * t) + .01 * Math.sin(t * Math.PI) ** 2); }
-    wires.forEach(w => {
-      for (let i = 1; i <= 48; i++) { const f = i / 48 * 2 * Math.PI; p(neck + bulb * (1 - Math.cos(f)) / 2 * (.9 + .1 * w / wires[0]), h * Math.cos(f / 2) + w / .77 * Math.sin(f) * Math.sin(f / 2)); }
-      for (let i = 1; i < 8; i++) { const a = -Math.PI / 2 - i / 8 * Math.PI; p(neck + Math.cos(a) * h * 1.3, Math.sin(a) * h); }  // the collar
+    const span = 1 - cap - neck - .02;
+    for (let i = 0; i < 6; i++) { const a = i / 6 * PI / 2; p(1 - cap + Math.cos(a) * cap, Math.sin(a) * top); }
+    for (let i = 0; i <= 8; i++) { const t = i / 8; p(1 - cap - t * span, top + (h - top) * t + .012 * Math.sin(t * PI) ** 2); }
+    wires.forEach(([w, l, d], n) => {
+      const nk = neck - n * .007;
+      for (let i = 1; i <= 48; i++) {
+        const f = i / 48 * 2 * PI, out = Math.sin(f / 2);
+        p(nk - neck * l * (1 - Math.cos(f)) / 2, h * Math.cos(f / 2) + w / .77 * Math.sin(f) * out + d * out ** 2 + .005 * Math.sin(f * 3 + n * 2) * out);
+      }
+      if (n < wires.length - 1) for (let i = 1; i < 8; i++) { const a = -PI / 2 + i / 8 * PI; p(nk + Math.cos(a) * h * (1.2 + n * .35), Math.sin(a) * h * (1 + n * .12)); }  // winding the collar
     });
-    for (let i = 0; i <= 8; i++) { const t = i / 8; p(neck + t * (bulb + .04), h * (1 - t) ** 2); }
+    for (let i = 1; i <= 8; i++) { const t = i / 8; p(neck + .02 + t * span, -h + (h - top) * t - .007 * Math.sin(t * PI) ** 2); }
+    for (let i = 1; i <= 6; i++) { const a = -PI / 2 + i / 6 * PI / 2; p(1 - cap + Math.cos(a) * (cap + .008), Math.sin(a) * top); }
   };
   const lr = document.createRange(); lr.selectNodeContents($('.little')); const lx = lr.getBoundingClientRect().right;  // where "whisking." ends
 
@@ -54,10 +59,10 @@ function waypoints() {
     at(wm.x + wm.w * .997 + bw * .42, wm.y + wm.h * .735 - bw * .22, vh * .5 + 8);
     at(W * .95, wm.y + wm.h * 1.5);
     at(W + 30, strip.y + strip.h + 20, strip.y + strip.h + 30);
-    const len = W * .8, ty = little.y + little.h, x = W * .07, y = ty + 92;
-    at(W * .86, little.y - 34); at(x + len * .56, ty + 14);
-    whisk(x, y, len, .09, [.185, .095]);
-    at(W * .955, y + 74, lot.y + 10); at(W * .94, lot.y + lot.h * .5); at(W * .7, lot.y + lot.h + 30, lot.y + lot.h + 40);
+    const len = W * .83, ty = little.y + little.h, x = W * .06, y = ty + 98, ey = y - len * .11;
+    at(W * .955, little.y + 4);
+    whisk(x, y, len, -.11, [[.18, 1, .004], [.112, .915, .014], [.042, .965, -.012]]);
+    at(W * .935, ey + 58); at(W * .955, lot.y + 10, lot.y + 10); at(W * .94, lot.y + lot.h * .5); at(W * .7, lot.y + lot.h + 30, lot.y + lot.h + 40);
     at(W * .12, ah.y - 24); at(-30, ah.y + ah.h * .6); at(W * .06, pasta.y + 40, pasta.y + 40);
     at(W * .04, pasta.y + pasta.h * .6); at(-40, fig.y); at(-40, fig.y + fig.h + 10);
     at(W * .4, fig.y + fig.h + 56, fig.y + fig.h + 30); at(W * .93, bh.y - 20); at(W * .95, bh.y + bh.h * .6);
@@ -66,10 +71,11 @@ function waypoints() {
     at(wm.x + wm.w * .75, wm.y - 6); at(W * .665, wm.y + wm.h * .45);
     const fx = rect($('.strip form')).x;  // stay left of the email box
     at(W * .675, strip.y * .7); at(Math.min(W * .61, fx - 10), strip.y + 4); at(Math.min(W * .53, fx - 28), strip.y + strip.h, strip.y + strip.h);
-    const len = Math.min(W * .46, 620), x = lx + 56, y = little.y + 28;
-    at(x + len * .5, y - len * .2, little.y - 150);
-    whisk(x, y, len, .1, [.17, .105, .045]);
-    at(W * .9, y + len * .16); at(W * .955, lot.y + 40, lot.y - 40);
+    const len = Math.min(W * .46, 620), x = lx + 44, y = little.y + 62, ey = y - len * .1;
+    const sb = strip.y + strip.h, gap = ey - sb;  // an easy curve down from the bar to the handle
+    at(x + len * .76, sb + gap * .36, little.y - 150); at(x + len * .95, sb + gap * .66);
+    whisk(x, y, len, -.1, [[.17, 1, .003], [.118, .93, .012], [.07, .975, -.012], [.024, .9, .008]].filter((w, i) => len > 480 || i !== 2));
+    at(x + len * 1.025, ey + len * .1); at(x + len * 1.09, ey + len * .19); at(x + len * 1.2, ey + len * .25); at(W * .9, lot.y - 24); at(W * .955, lot.y + 40, lot.y - 40);
     at(W * .955, lot.y + lot.h * .5); at(W * .8, lot.y + lot.h + 50, lot.y + lot.h + 50);
     at(W * .42, ah.y - 6); at(W * .1, ah.y + 22); at(W * .02, ah.y + ah.h * .55); at(W * .06, ah.y + ah.h + 70, ah.y + ah.h + 60);
     at(W * .42, ah.y + ah.h + 110); at(W * .44, pasta.y + pasta.h * .85); at(fig.x + fig.w + 60, fig.y + fig.h * .5);
@@ -269,7 +275,7 @@ function playIntro() {
 /* ---------- substack placeholder ---------- */
 if (SUBSTACK_URL) {
   const a = $('.substack');
-  a.href = SUBSTACK_URL; a.target = '_blank'; a.rel = 'noopener'; $('span', a).textContent = 'Let’s get cooking on...';
+  a.href = SUBSTACK_URL; a.target = '_blank'; a.rel = 'noopener'; $('span', a).textContent = 'Something’s cooking on...';
 }
 
 /* ---------- sign-up ---------- */
