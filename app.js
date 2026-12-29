@@ -93,7 +93,7 @@ function waypoints() {
   }
   const lap = $('.back-photo img');
   at(W * .5, bp.y - 26); at(W * .22, bp.y - 10);
-  at(...inPhoto(lap, .115, .3), bp.y + bp.h * .5);          // what she's laughing at
+  at(...inPhoto(lap, small ? .19 : .115, .3), bp.y + bp.h * .5);          // what she's smiling at
   at(-70, bp.y + bp.h * .42); at(-90, bp.y + bp.h * .8);
   const g = bp.y + bp.h, gh = jimg.y - g;                   // drifts across the gap between the photos
   at(W * .1, g + gh * .4, g + gh * .3); at(W * .42, g + gh * .66); at(W * .74, g + gh * .3); at(W * .9, g + gh * .52);

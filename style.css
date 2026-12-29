@@ -135,7 +135,7 @@ footer a[href]:hover{text-decoration:underline;text-decoration-color:var(--honey
   .about figure{grid-column:1/8;grid-row:3;margin:-9vh 0 0}
   .bio{grid-column:1/-1;grid-row:4;padding:120px var(--pad) 0 0}
   .about .bio h2{font-size:11.4vw;padding:0}
-  .back-photo img{aspect-ratio:4/5}
+  .back-photo img{aspect-ratio:4/5;object-position:23% 50%}
   .back-photo h2{font-size:12vw;bottom:2.5%}
   .join>img{aspect-ratio:1.05;object-position:22% 100%}
   .join-row{grid-template-columns:minmax(0,1fr);padding-top:9vh}
